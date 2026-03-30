@@ -221,6 +221,7 @@ class FinanceApp {
     }
 
     init() {
+        this.setupTheme();
         this.setupNavigation();
         this.setupModals();
         this.setupTransactionForm();
@@ -231,6 +232,21 @@ class FinanceApp {
         this.setCurrentDate();
         this.renderDashboard();
         this.populateFilterCategories();
+    }
+
+    // ==================== THEME ====================
+    setupTheme() {
+        const saved = localStorage.getItem('ff_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', saved);
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('ff_theme', next);
+            // Re-render charts with updated colors
+            this.refreshCurrentPage();
+        });
     }
 
     // ==================== NAVIGATION ====================
@@ -598,12 +614,26 @@ class FinanceApp {
     }
 
     // ==================== CHARTS ====================
+    getChartThemeColors() {
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        return {
+            text: isLight ? '#475569' : '#94a3b8',
+            grid: isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.04)',
+            tooltipBg: isLight ? 'rgba(255,255,255,0.95)' : 'rgba(17, 24, 39, 0.95)',
+            tooltipTitle: isLight ? '#1e293b' : '#f1f5f9',
+            tooltipBody: isLight ? '#475569' : '#94a3b8',
+            tooltipBorder: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)',
+            doughnutBorder: isLight ? '#ffffff' : '#111827',
+        };
+    }
+
     renderMonthlyChart(year) {
         const data = this.store.getYearlyData(year);
         const labels = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'];
 
         if (this.charts.monthly) this.charts.monthly.destroy();
 
+        const tc = this.getChartThemeColors();
         const ctx = document.getElementById('monthlyChart').getContext('2d');
         this.charts.monthly = new Chart(ctx, {
             type: 'bar',
@@ -637,7 +667,7 @@ class FinanceApp {
                     legend: {
                         position: 'top',
                         labels: {
-                            color: '#94a3b8',
+                            color: tc.text,
                             font: { family: 'Inter', size: 12 },
                             usePointStyle: true,
                             pointStyleWidth: 10,
@@ -645,10 +675,10 @@ class FinanceApp {
                         }
                     },
                     tooltip: {
-                        backgroundColor: 'rgba(17, 24, 39, 0.95)',
-                        titleColor: '#f1f5f9',
-                        bodyColor: '#94a3b8',
-                        borderColor: 'rgba(255,255,255,0.08)',
+                        backgroundColor: tc.tooltipBg,
+                        titleColor: tc.tooltipTitle,
+                        bodyColor: tc.tooltipBody,
+                        borderColor: tc.tooltipBorder,
                         borderWidth: 1,
                         cornerRadius: 8,
                         padding: 12,
@@ -661,13 +691,13 @@ class FinanceApp {
                 },
                 scales: {
                     x: {
-                        grid: { color: 'rgba(255,255,255,0.04)' },
-                        ticks: { color: '#64748b', font: { family: 'Inter', size: 11 } }
+                        grid: { color: tc.grid },
+                        ticks: { color: tc.text, font: { family: 'Inter', size: 11 } }
                     },
                     y: {
-                        grid: { color: 'rgba(255,255,255,0.04)' },
+                        grid: { color: tc.grid },
                         ticks: {
-                            color: '#64748b',
+                            color: tc.text,
                             font: { family: 'Inter', size: 11 },
                             callback: (v) => v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : v >= 1000 ? (v / 1000) + 'K' : v
                         }
@@ -693,6 +723,7 @@ class FinanceApp {
 
         if (this.charts.category) this.charts.category.destroy();
 
+        const tc = this.getChartThemeColors();
         const ctx = document.getElementById('categoryChart').getContext('2d');
 
         if (entries.length === 0) {
@@ -723,7 +754,7 @@ class FinanceApp {
                     data: entries.map(([, v]) => v),
                     backgroundColor: CHART_COLORS.slice(0, entries.length),
                     borderWidth: 2,
-                    borderColor: '#111827',
+                    borderColor: tc.doughnutBorder,
                     hoverOffset: 6
                 }]
             },
@@ -735,7 +766,7 @@ class FinanceApp {
                     legend: {
                         position: 'bottom',
                         labels: {
-                            color: '#94a3b8',
+                            color: tc.text,
                             font: { family: 'Inter', size: 11 },
                             usePointStyle: true,
                             pointStyleWidth: 8,
@@ -743,10 +774,10 @@ class FinanceApp {
                         }
                     },
                     tooltip: {
-                        backgroundColor: 'rgba(17, 24, 39, 0.95)',
-                        titleColor: '#f1f5f9',
-                        bodyColor: '#94a3b8',
-                        borderColor: 'rgba(255,255,255,0.08)',
+                        backgroundColor: tc.tooltipBg,
+                        titleColor: tc.tooltipTitle,
+                        bodyColor: tc.tooltipBody,
+                        borderColor: tc.tooltipBorder,
                         borderWidth: 1,
                         cornerRadius: 8,
                         padding: 12,
@@ -1063,6 +1094,7 @@ class FinanceApp {
 
         if (this.charts.reportLine) this.charts.reportLine.destroy();
 
+        const tc = this.getChartThemeColors();
         const ctx = document.getElementById('reportLineChart').getContext('2d');
         this.charts.reportLine = new Chart(ctx, {
             type: 'line',
@@ -1104,17 +1136,17 @@ class FinanceApp {
                 plugins: {
                     legend: {
                         labels: {
-                            color: '#94a3b8',
+                            color: tc.text,
                             font: { family: 'Inter', size: 12 },
                             usePointStyle: true,
                             padding: 20,
                         }
                     },
                     tooltip: {
-                        backgroundColor: 'rgba(17, 24, 39, 0.95)',
-                        titleColor: '#f1f5f9',
-                        bodyColor: '#94a3b8',
-                        borderColor: 'rgba(255,255,255,0.08)',
+                        backgroundColor: tc.tooltipBg,
+                        titleColor: tc.tooltipTitle,
+                        bodyColor: tc.tooltipBody,
+                        borderColor: tc.tooltipBorder,
                         borderWidth: 1,
                         cornerRadius: 8,
                         padding: 12,
@@ -1125,13 +1157,13 @@ class FinanceApp {
                 },
                 scales: {
                     x: {
-                        grid: { color: 'rgba(255,255,255,0.04)' },
-                        ticks: { color: '#64748b', font: { family: 'Inter', size: 11 } }
+                        grid: { color: tc.grid },
+                        ticks: { color: tc.text, font: { family: 'Inter', size: 11 } }
                     },
                     y: {
-                        grid: { color: 'rgba(255,255,255,0.04)' },
+                        grid: { color: tc.grid },
                         ticks: {
-                            color: '#64748b',
+                            color: tc.text,
                             font: { family: 'Inter', size: 11 },
                             callback: (v) => v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : v >= 1000 ? (v / 1000) + 'K' : v
                         }
@@ -1147,6 +1179,7 @@ class FinanceApp {
 
         if (this.charts.reportPie) this.charts.reportPie.destroy();
 
+        const tc = this.getChartThemeColors();
         const ctx = document.getElementById('reportPieChart').getContext('2d');
 
         if (entries.length === 0) {
@@ -1169,7 +1202,7 @@ class FinanceApp {
                     data: entries.map(([, v]) => v),
                     backgroundColor: CHART_COLORS.slice(0, entries.length),
                     borderWidth: 2,
-                    borderColor: '#111827',
+                    borderColor: tc.doughnutBorder,
                     hoverOffset: 6
                 }]
             },
@@ -1180,13 +1213,13 @@ class FinanceApp {
                 plugins: {
                     legend: {
                         position: 'bottom',
-                        labels: { color: '#94a3b8', font: { family: 'Inter', size: 11 }, usePointStyle: true, padding: 16 }
+                        labels: { color: tc.text, font: { family: 'Inter', size: 11 }, usePointStyle: true, padding: 16 }
                     },
                     tooltip: {
-                        backgroundColor: 'rgba(17, 24, 39, 0.95)',
-                        titleColor: '#f1f5f9',
-                        bodyColor: '#94a3b8',
-                        borderColor: 'rgba(255,255,255,0.08)',
+                        backgroundColor: tc.tooltipBg,
+                        titleColor: tc.tooltipTitle,
+                        bodyColor: tc.tooltipBody,
+                        borderColor: tc.tooltipBorder,
                         borderWidth: 1,
                         cornerRadius: 8,
                         padding: 12,

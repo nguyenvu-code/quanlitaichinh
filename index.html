@@ -1,17 +1,21 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Hệ thống quản lí tài chính cá nhân - Theo dõi thu chi, ngân sách và báo cáo tài chính thông minh">
+    <meta name="description"
+        content="Hệ thống quản lí tài chính cá nhân - Theo dõi thu chi, ngân sách và báo cáo tài chính thông minh">
     <title>FinanceFlow - Quản Lí Tài Chính Cá Nhân</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="index.css">
 </head>
+
 <body>
     <!-- Sidebar Navigation -->
     <aside class="sidebar" id="sidebar">
@@ -66,6 +70,10 @@
                 <h1 class="page-title" id="pageTitle">Tổng quan</h1>
             </div>
             <div class="topbar-right">
+                <button class="theme-toggle" id="themeToggle" title="Chuyển đổi sáng/tối">
+                    <span class="material-icons-round theme-icon-dark">dark_mode</span>
+                    <span class="material-icons-round theme-icon-light">light_mode</span>
+                </button>
                 <div class="topbar-date" id="currentDate"></div>
                 <button class="btn-add-transaction" id="addTransactionBtn">
                     <span class="material-icons-round">add</span>
@@ -199,7 +207,8 @@
                 <div class="empty-state" id="emptyTransactions" style="display:none;">
                     <span class="material-icons-round empty-icon">receipt_long</span>
                     <p>Chưa có giao dịch nào</p>
-                    <button class="btn-primary" onclick="document.getElementById('addTransactionBtn').click()">Thêm giao dịch đầu tiên</button>
+                    <button class="btn-primary" onclick="document.getElementById('addTransactionBtn').click()">Thêm giao
+                        dịch đầu tiên</button>
                 </div>
             </div>
         </section>
@@ -242,7 +251,8 @@
             <div class="empty-state" id="emptyBudget" style="display:none;">
                 <span class="material-icons-round empty-icon">savings</span>
                 <p>Chưa thiết lập ngân sách nào</p>
-                <button class="btn-primary" onclick="document.getElementById('addBudgetBtn').click()">Thiết lập ngân sách</button>
+                <button class="btn-primary" onclick="document.getElementById('addBudgetBtn').click()">Thiết lập ngân
+                    sách</button>
             </div>
         </section>
 
@@ -292,13 +302,17 @@
 
             <div class="charts-row">
                 <div class="card chart-card">
-                    <div class="card-header"><h3>Xu hướng thu chi</h3></div>
+                    <div class="card-header">
+                        <h3>Xu hướng thu chi</h3>
+                    </div>
                     <div class="chart-container">
                         <canvas id="reportLineChart"></canvas>
                     </div>
                 </div>
                 <div class="card chart-card">
-                    <div class="card-header"><h3>Top chi tiêu</h3></div>
+                    <div class="card-header">
+                        <h3>Top chi tiêu</h3>
+                    </div>
                     <div class="chart-container chart-container-doughnut">
                         <canvas id="reportPieChart"></canvas>
                     </div>
@@ -306,7 +320,9 @@
             </div>
 
             <div class="card">
-                <div class="card-header"><h3>Chi tiết theo danh mục</h3></div>
+                <div class="card-header">
+                    <h3>Chi tiết theo danh mục</h3>
+                </div>
                 <div class="report-category-list" id="reportCategoryList">
                     <!-- Rendered by JS -->
                 </div>
@@ -413,4 +429,5 @@
 
     <script src="script.js"></script>
 </body>
+
 </html>
