@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hệ thống quản lí tài chính cá nhân - Theo dõi thu chi, ngân sách và báo cáo tài chính thông minh">
+    <title>FinanceFlow - Quản Lí Tài Chính Cá Nhân</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon material-icons-round">account_balance_wallet</span>
+                <span class="logo-text">FinanceFlow</span>
+            </div>
+            <button class="sidebar-close-btn" id="sidebarCloseBtn">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <span class="material-icons-round">dashboard</span>
+                <span class="nav-text">Tổng quan</span>
+            </a>
+            <a href="#" class="nav-item" data-page="transactions">
+                <span class="material-icons-round">receipt_long</span>
+                <span class="nav-text">Giao dịch</span>
+            </a>
+            <a href="#" class="nav-item" data-page="budget">
+                <span class="material-icons-round">savings</span>
+                <span class="nav-text">Ngân sách</span>
+            </a>
+            <a href="#" class="nav-item" data-page="reports">
+                <span class="material-icons-round">analytics</span>
+                <span class="nav-text">Báo cáo</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button class="btn-export" id="exportBtn">
+                <span class="material-icons-round">download</span>
+                <span>Xuất CSV</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <span class="material-icons-round">menu</span>
+                </button>
+                <h1 class="page-title" id="pageTitle">Tổng quan</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-date" id="currentDate"></div>
+                <button class="btn-add-transaction" id="addTransactionBtn">
+                    <span class="material-icons-round">add</span>
+                    <span class="btn-text">Thêm giao dịch</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Page -->
+        <section class="page active" id="page-dashboard">
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="card summary-card balance-card">
+                    <div class="card-icon">
+                        <span class="material-icons-round">account_balance</span>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Số dư hiện tại</span>
+                        <span class="card-value" id="balanceValue">0 ₫</span>
+                    </div>
+                </div>
+                <div class="card summary-card income-card">
+                    <div class="card-icon">
+                        <span class="material-icons-round">trending_up</span>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Thu nhập tháng này</span>
+                        <span class="card-value" id="incomeValue">0 ₫</span>
+                    </div>
+                </div>
+                <div class="card summary-card expense-card">
+                    <div class="card-icon">
+                        <span class="material-icons-round">trending_down</span>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Chi tiêu tháng này</span>
+                        <span class="card-value" id="expenseValue">0 ₫</span>
+                    </div>
+                </div>
+                <div class="card summary-card savings-card">
+                    <div class="card-icon">
+                        <span class="material-icons-round">savings</span>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Tiết kiệm tháng này</span>
+                        <span class="card-value" id="savingsValue">0 ₫</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h3>Thu chi theo tháng</h3>
+                        <select class="chart-filter" id="barChartYear">
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h3>Chi tiêu theo danh mục</h3>
+                    </div>
+                    <div class="chart-container chart-container-doughnut">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="card recent-transactions-card">
+                <div class="card-header">
+                    <h3>Giao dịch gần đây</h3>
+                    <a href="#" class="view-all-link" data-page="transactions">Xem tất cả →</a>
+                </div>
+                <div class="transactions-list" id="recentTransactionsList">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Transactions Page -->
+        <section class="page" id="page-transactions">
+            <div class="page-toolbar">
+                <div class="search-bar">
+                    <span class="material-icons-round">search</span>
+                    <input type="text" placeholder="Tìm kiếm giao dịch..." id="searchInput">
+                </div>
+                <div class="filter-group">
+                    <select id="filterType" class="filter-select">
+                        <option value="all">Tất cả</option>
+                        <option value="income">Thu nhập</option>
+                        <option value="expense">Chi tiêu</option>
+                    </select>
+                    <select id="filterCategory" class="filter-select">
+                        <option value="all">Mọi danh mục</option>
+                    </select>
+                    <select id="filterSort" class="filter-select">
+                        <option value="date-desc">Mới nhất</option>
+                        <option value="date-asc">Cũ nhất</option>
+                        <option value="amount-desc">Số tiền giảm</option>
+                        <option value="amount-asc">Số tiền tăng</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card">
+                <div class="transactions-table-wrapper">
+                    <table class="transactions-table" id="transactionsTable">
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Danh mục</th>
+                                <th>Mô tả</th>
+                                <th>Số tiền</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTableBody">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="pagination">
+                    <!-- Rendered by JS -->
+                </div>
+                <div class="empty-state" id="emptyTransactions" style="display:none;">
+                    <span class="material-icons-round empty-icon">receipt_long</span>
+                    <p>Chưa có giao dịch nào</p>
+                    <button class="btn-primary" onclick="document.getElementById('addTransactionBtn').click()">Thêm giao dịch đầu tiên</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Budget Page -->
+        <section class="page" id="page-budget">
+            <div class="budget-header">
+                <h2>Ngân sách tháng này</h2>
+                <button class="btn-primary" id="addBudgetBtn">
+                    <span class="material-icons-round">add</span>
+                    <span>Thêm ngân sách</span>
+                </button>
+            </div>
+            <div class="budget-overview-cards">
+                <div class="card summary-card">
+                    <div class="card-icon"><span class="material-icons-round">pie_chart</span></div>
+                    <div class="card-info">
+                        <span class="card-label">Tổng ngân sách</span>
+                        <span class="card-value" id="totalBudgetValue">0 ₫</span>
+                    </div>
+                </div>
+                <div class="card summary-card">
+                    <div class="card-icon"><span class="material-icons-round">shopping_cart</span></div>
+                    <div class="card-info">
+                        <span class="card-label">Đã chi tiêu</span>
+                        <span class="card-value" id="totalSpentValue">0 ₫</span>
+                    </div>
+                </div>
+                <div class="card summary-card">
+                    <div class="card-icon"><span class="material-icons-round">account_balance_wallet</span></div>
+                    <div class="card-info">
+                        <span class="card-label">Còn lại</span>
+                        <span class="card-value" id="totalRemainingValue">0 ₫</span>
+                    </div>
+                </div>
+            </div>
+            <div class="budget-list" id="budgetList">
+                <!-- Rendered by JS -->
+            </div>
+            <div class="empty-state" id="emptyBudget" style="display:none;">
+                <span class="material-icons-round empty-icon">savings</span>
+                <p>Chưa thiết lập ngân sách nào</p>
+                <button class="btn-primary" onclick="document.getElementById('addBudgetBtn').click()">Thiết lập ngân sách</button>
+            </div>
+        </section>
+
+        <!-- Reports Page -->
+        <section class="page" id="page-reports">
+            <div class="reports-toolbar">
+                <div class="filter-group">
+                    <select id="reportPeriod" class="filter-select">
+                        <option value="week">Tuần này</option>
+                        <option value="month" selected>Tháng này</option>
+                        <option value="quarter">Quý này</option>
+                        <option value="year">Năm nay</option>
+                        <option value="custom">Tuỳ chọn</option>
+                    </select>
+                    <div class="custom-date-range" id="customDateRange" style="display:none;">
+                        <input type="date" id="reportStartDate" class="date-input">
+                        <span>đến</span>
+                        <input type="date" id="reportEndDate" class="date-input">
+                        <button class="btn-primary btn-sm" id="applyDateRange">Áp dụng</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-cards report-summary">
+                <div class="card summary-card income-card">
+                    <div class="card-icon"><span class="material-icons-round">trending_up</span></div>
+                    <div class="card-info">
+                        <span class="card-label">Tổng thu</span>
+                        <span class="card-value" id="reportIncome">0 ₫</span>
+                    </div>
+                </div>
+                <div class="card summary-card expense-card">
+                    <div class="card-icon"><span class="material-icons-round">trending_down</span></div>
+                    <div class="card-info">
+                        <span class="card-label">Tổng chi</span>
+                        <span class="card-value" id="reportExpense">0 ₫</span>
+                    </div>
+                </div>
+                <div class="card summary-card balance-card">
+                    <div class="card-icon"><span class="material-icons-round">account_balance</span></div>
+                    <div class="card-info">
+                        <span class="card-label">Chênh lệch</span>
+                        <span class="card-value" id="reportBalance">0 ₫</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="card chart-card">
+                    <div class="card-header"><h3>Xu hướng thu chi</h3></div>
+                    <div class="chart-container">
+                        <canvas id="reportLineChart"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card">
+                    <div class="card-header"><h3>Top chi tiêu</h3></div>
+                    <div class="chart-container chart-container-doughnut">
+                        <canvas id="reportPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3>Chi tiết theo danh mục</h3></div>
+                <div class="report-category-list" id="reportCategoryList">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add/Edit Transaction Modal -->
+    <div class="modal-overlay" id="transactionModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Thêm giao dịch</h2>
+                <button class="modal-close" id="modalClose">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+            <form id="transactionForm">
+                <input type="hidden" id="transactionId">
+                <div class="form-group">
+                    <label for="transactionType">Loại giao dịch</label>
+                    <div class="type-toggle">
+                        <button type="button" class="type-btn active" data-type="expense" id="typeExpenseBtn">
+                            <span class="material-icons-round">trending_down</span> Chi tiêu
+                        </button>
+                        <button type="button" class="type-btn" data-type="income" id="typeIncomeBtn">
+                            <span class="material-icons-round">trending_up</span> Thu nhập
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="transactionAmount">Số tiền (₫)</label>
+                    <input type="number" id="transactionAmount" placeholder="Nhập số tiền" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="transactionCategory">Danh mục</label>
+                    <select id="transactionCategory" required>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="transactionDate">Ngày</label>
+                    <input type="date" id="transactionDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="transactionNote">Ghi chú</label>
+                    <input type="text" id="transactionNote" placeholder="Ghi chú (tuỳ chọn)">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="modalCancel">Huỷ</button>
+                    <button type="submit" class="btn-primary" id="modalSubmit">Lưu giao dịch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Budget Modal -->
+    <div class="modal-overlay" id="budgetModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="budgetModalTitle">Thêm ngân sách</h2>
+                <button class="modal-close" id="budgetModalClose">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+            <form id="budgetForm">
+                <input type="hidden" id="budgetId">
+                <div class="form-group">
+                    <label for="budgetCategory">Danh mục</label>
+                    <select id="budgetCategory" required>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="budgetAmount">Giới hạn chi tiêu (₫)</label>
+                    <input type="number" id="budgetAmount" placeholder="Nhập số tiền" min="0" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="budgetModalCancel">Huỷ</button>
+                    <button type="submit" class="btn-primary">Lưu ngân sách</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>Xác nhận xoá</h2>
+                <button class="modal-close" id="deleteModalClose">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+            <p class="delete-message">Bạn có chắc chắn muốn xoá giao dịch này? Hành động này không thể hoàn tác.</p>
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" id="deleteCancelBtn">Huỷ</button>
+                <button type="button" class="btn-danger" id="deleteConfirmBtn">Xoá</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
